@@ -45,28 +45,21 @@ tests:
   - package_contents:
       include:
         - mongoc-${{ version }}/mongoc/mongoc.h
+      lib:
+        # glob also covers the Windows import library name, mongoc2.dll.lib
+        - mongoc2*
       files:
-        - if: unix
-          then:
-            - lib/pkgconfig/mongoc2.pc
-            - lib/libmongoc2${{ ".so" if linux else ".dylib" }}
-          else:
-            - Library/lib/mongoc2.dll.lib
-            - Library/bin/mongoc2.dll
-        - if: unix
-          then:
-            - lib/cmake/mongoc-${{ version }}/mongocConfig.cmake
-          else:
-            - Library/lib/cmake/mongoc-${{ version }}/mongocConfig.cmake
-  - if: unix
-    then:
-      script:
-        - pkg-config --exists "mongoc2 = ${{ version }}"
-        - "! grep -E 'build_env|/sysroot/' $PREFIX/lib/pkgconfig/mongoc2.pc"
-        - test ! -f $PREFIX/lib/libmongoc2.a
-      requirements:
-        run:
-          - pkgconf
+        - ${{ "Library/" if win }}lib/pkgconfig/mongoc2.pc
+        - ${{ "Library/" if win }}lib/cmake/mongoc-${{ version }}/mongocConfig.cmake
+  - script:
+      - pkg-config --exists "mongoc2 = ${{ version }}"
+      - if: unix
+        then:
+          - "! grep -E 'build_env|/sysroot/' $PREFIX/lib/pkgconfig/mongoc2.pc"
+          - test ! -f $PREFIX/lib/libmongoc2.a
+    requirements:
+      run:
+        - pkgconf
 
 about:
   homepage: https://github.com/mongodb/mongo-c-driver
